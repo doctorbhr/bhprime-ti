@@ -13,6 +13,14 @@ const CATEGORIAS: Filtro[] = ["Todos", ...Array.from(new Set(PRODUTOS.map(p => p
 const precoNumero = (p: Produto): number => Number(p.preco.replace(/\./g, "").replace(",", "."));
 const normalizar = (s: string): string => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const maisVendido = (p: Produto): boolean => /MAIS VENDIDO|mil vendidos/i.test(p.selo);
+const desconto = (p: Produto): number =>
+  p.precoAntigo ? Math.round((1 - precoNumero(p) / Number(p.precoAntigo.replace(/\./g, "").replace(",", "."))) * 100) : 0;
+type Faixa = "todas" | "ate200" | "200a1000" | "mais1000";
+const FAIXAS: [Faixa, string][] = [["todas", "Qualquer preço"], ["ate200", "Até R$ 200"], ["200a1000", "R$ 200 a R$ 1.000"], ["mais1000", "Mais de R$ 1.000"]];
+const naFaixa = (p: Produto, f: Faixa): boolean => {
+  const v = precoNumero(p);
+  return f === "todas" || (f === "ate200" && v <= 200) || (f === "200a1000" && v > 200 && v <= 1000) || (f === "mais1000" && v > 1000);
+};
 
 function irPara(id: string) {
   if (typeof document !== "undefined") document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -63,21 +71,37 @@ function Banner() {
   );
 }
 
+function Estrelas({ nota }: { nota: number }) {
+  const cheias = Math.round(nota);
+  return <span className="stars" aria-label={`Nota ${nota} de 5`}>{"★".repeat(cheias)}{"☆".repeat(5 - cheias)}</span>;
+}
+
 function CardProduto({ p }: { p: Produto }) {
   const [inteiro, centavos] = p.preco.split(",");
+  const off = desconto(p);
+  const vendidos = p.selo.replace(/MAIS VENDIDO · /i, "").replace(/Nota [\d.]+ · /, "");
   return (
     <article className="prod">
-      <div className="img">
+      <a className="img" href={p.link} target="_blank" rel="noopener sponsored">
         {/MAIS VENDIDO/i.test(p.selo) && <span className="tag">MAIS VENDIDO</span>}
         <img src={p.imagem} alt={p.titulo} loading="lazy" />
-      </div>
+      </a>
       <div className="body">
-        <h3>{p.titulo}</h3>
-        <span className="sold">{p.selo.replace(/MAIS VENDIDO · /i, "")}</span>
-        <div className="price"><sup>R$</sup>{inteiro}{centavos ? <sup>,{centavos}</sup> : null}</div>
-        <p className="why">{p.porque}</p>
+        <h3><a href={p.link} target="_blank" rel="noopener sponsored">{p.titulo}</a></h3>
+        <div className="sold">
+          {p.nota ? <><b>{p.nota.toFixed(1)}</b> <Estrelas nota={p.nota} /> </> : null}
+          <span>{vendidos}</span>
+        </div>
+        {p.precoAntigo && <s className="old">R$ {p.precoAntigo}</s>}
+        <div className="price">
+          <span><sup>R$</sup>{inteiro}{centavos ? <sup>{centavos}</sup> : null}</span>
+          {off > 0 && <span className="off">{off}% OFF</span>}
+        </div>
+        {p.parcelas && <div className="inst">em {p.parcelas}</div>}
+        {p.freteGratis && <div className="ship">Frete grátis</div>}
+        <p className="why"><b>Dica do técnico:</b> {p.porque}</p>
         <div className="actions">
-          <a className="buy" href={p.link} target="_blank" rel="noopener sponsored">Ver oferta</a>
+          <a className="buy" href={p.link} target="_blank" rel="noopener sponsored">Ver no Mercado Livre</a>
           <a className="ask" href={waLink(`Olá! Vi na loja BH PRIME o produto: ${p.titulo}. Serve pra mim?`)} {...ext}>Tirar dúvida no WhatsApp</a>
         </div>
       </div>
@@ -85,54 +109,83 @@ function CardProduto({ p }: { p: Produto }) {
   );
 }
 
-function MaisVendidos() {
-  const lista = PRODUTOS.filter(maisVendido);
+function Faixas() {
+  const ofertas = [...PRODUTOS].filter(p => desconto(p) > 0).sort((a, b) => desconto(b) - desconto(a));
+  const vendidos = PRODUTOS.filter(maisVendido);
   return (
-    <section>
-      <div className="sec-title"><h2>Mais vendidos</h2><small>Campeões de venda no Mercado Livre</small></div>
-      <div className="strip">{lista.map(p => <CardProduto key={p.id} p={p} />)}</div>
-    </section>
+    <>
+      <section>
+        <div className="sec-title"><h2>Ofertas do dia</h2><small>Maiores descontos da loja</small></div>
+        <div className="strip">{ofertas.map(p => <CardProduto key={p.id} p={p} />)}</div>
+      </section>
+      <section>
+        <div className="sec-title"><h2>Mais vendidos</h2><small>Campeões de venda no Mercado Livre</small></div>
+        <div className="strip">{vendidos.map(p => <CardProduto key={p.id} p={p} />)}</div>
+      </section>
+    </>
   );
 }
 
 function Loja({ busca, filtro, setFiltro }: { busca: string; filtro: Filtro; setFiltro: (f: Filtro) => void }) {
   const [ordem, setOrdem] = useState<Ordem>("relevancia");
+  const [faixa, setFaixa] = useState<Faixa>("todas");
+  const [soDesconto, setSoDesconto] = useState(false);
+  const [soFrete, setSoFrete] = useState(false);
   const termo = normalizar(busca.trim());
   let lista = PRODUTOS.filter(p =>
     (filtro === "Todos" || p.categoria === filtro) &&
-    (!termo || normalizar(`${p.titulo} ${p.categoria}`).includes(termo))
+    (!termo || normalizar(`${p.titulo} ${p.categoria}`).includes(termo)) &&
+    naFaixa(p, faixa) && (!soDesconto || desconto(p) > 0) && (!soFrete || !!p.freteGratis)
   );
   if (ordem !== "relevancia") {
     lista = [...lista].sort((a, b) => ordem === "menor" ? precoNumero(a) - precoNumero(b) : precoNumero(b) - precoNumero(a));
   }
-  const titulo = busca ? `Resultados para "${busca}"` : filtro === "Todos" ? "Todos os produtos" : filtro;
+  const titulo = busca ? busca : filtro === "Todos" ? "Tecnologia" : filtro;
+  const qtd = (c: Filtro) => PRODUTOS.filter(p => c === "Todos" || p.categoria === c).length;
   return (
-    <section id="loja">
-      <div className="sec-title"><h2>{titulo}</h2></div>
-      <div className="toolbar">
-        <div className="row" style={{ marginTop: 0 }}>
+    <section id="loja" className="listing">
+      <aside className="filters">
+        <p className="crumb">Tecnologia{filtro !== "Todos" ? ` › ${filtro}` : ""}</p>
+        <h2>{titulo}</h2>
+        <p className="count">{lista.length} {lista.length === 1 ? "resultado" : "resultados"}</p>
+        <div className="toggles">
+          <label className="toggle"><input type="checkbox" checked={soFrete} onChange={(e: any) => setSoFrete(e.target.checked)} /> <span>Frete grátis</span></label>
+          <label className="toggle"><input type="checkbox" checked={soDesconto} onChange={(e: any) => setSoDesconto(e.target.checked)} /> <span>Com desconto</span></label>
+        </div>
+        <h4>Categorias</h4>
+        <ul>
           {CATEGORIAS.map(c => (
-            <button key={c} className={`chip ${filtro === c ? "on" : ""}`} onClick={() => setFiltro(c)}>{c}</button>
+            <li key={c}><button className={filtro === c ? "on" : ""} onClick={() => setFiltro(c)}>{c === "Todos" ? "Todas" : c} <small>({qtd(c)})</small></button></li>
           ))}
+        </ul>
+        <h4>Preço</h4>
+        <ul>
+          {FAIXAS.map(([f, rotulo]) => (
+            <li key={f}><button className={faixa === f ? "on" : ""} onClick={() => setFaixa(f)}>{rotulo}</button></li>
+          ))}
+        </ul>
+      </aside>
+      <div className="results">
+        <div className="toolbar">
+          <span className="count">{lista.length} {lista.length === 1 ? "resultado" : "resultados"}</span>
+          <label>Ordenar por{" "}
+            <select value={ordem} onChange={(e: any) => setOrdem(e.target.value as Ordem)}>
+              <option value="relevancia">Mais relevantes</option>
+              <option value="menor">Menor preço</option>
+              <option value="maior">Maior preço</option>
+            </select>
+          </label>
         </div>
-        <div>
-          <span className="count">{lista.length} {lista.length === 1 ? "produto" : "produtos"} · </span>
-          <select aria-label="Ordenar" value={ordem} onChange={(e: any) => setOrdem(e.target.value as Ordem)}>
-            <option value="relevancia">Mais relevantes</option>
-            <option value="menor">Menor preço</option>
-            <option value="maior">Maior preço</option>
-          </select>
-        </div>
+        {lista.length > 0 ? (
+          <div className="grid">{lista.map(p => <CardProduto key={p.id} p={p} />)}</div>
+        ) : (
+          <div className="empty">
+            Não achei "{busca || filtro}" com esses filtros.{" "}
+            <a className="ask" href={waLink(`Olá! Estou procurando: ${busca || filtro}. Pode me indicar um bom?`)} {...ext}>Me pede no WhatsApp que eu indico um bom</a>
+          </div>
+        )}
+        <p className="disclaimer">Preços conferidos em {PRECOS_CONFERIDOS_EM} e podem mudar no Mercado Livre. A compra, o pagamento e a entrega são feitos pelo Mercado Livre. A BH PRIME não é o Mercado Livre: os botões levam a links de afiliado, e se você comprar por eles eu recebo uma comissão sem custo extra pra você.</p>
       </div>
-      {lista.length > 0 ? (
-        <div className="grid">{lista.map(p => <CardProduto key={p.id} p={p} />)}</div>
-      ) : (
-        <div className="empty">
-          Não achei "{busca}" na loja ainda.{" "}
-          <a className="ask" href={waLink(`Olá! Estou procurando: ${busca}. Pode me indicar um bom?`)} {...ext}>Me pede no WhatsApp que eu indico um bom</a>
-        </div>
-      )}
-      <p className="disclaimer">Preços conferidos em {PRECOS_CONFERIDOS_EM} e podem mudar no Mercado Livre. Os botões "Ver oferta" são links de afiliado: se você comprar por eles, eu recebo uma comissão e você não paga nada a mais.</p>
     </section>
   );
 }
@@ -199,7 +252,7 @@ export function App() {
       <Topo busca={busca} setBusca={setBusca} filtro={filtro} setFiltro={setFiltro} />
       <main className="wrap">
         <Banner />
-        <MaisVendidos />
+        <Faixas />
         <Loja busca={busca} filtro={filtro} setFiltro={setFiltro} />
         <Quiz />
         <Servicos />
