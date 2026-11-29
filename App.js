@@ -27,7 +27,8 @@ function Estrelas({ nota }) {
     return _jsxs("span", { className: "stars", "aria-label": `Nota ${nota} de 5`, children: ["★".repeat(cheias), "☆".repeat(5 - cheias)] });
 }
 function IconeCarrinho() {
-    return (_jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [_jsx("circle", { cx: "9", cy: "20", r: "1.5" }), _jsx("circle", { cx: "18", cy: "20", r: "1.5" }), _jsx("path", { d: "M2.5 3h2.6l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L21 7H6.1" })] }));
+    // Carrinho de supermercado com cesto em grade ("telinha")
+    return (_jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [_jsx("path", { d: "M1.8 3.2h2.7l2.6 11.3h11.1l2.4-8.6H5.6", strokeWidth: "2" }), _jsx("path", { d: "M6.4 9.1h14.2M7.1 12h12.7" }), _jsx("path", { d: "M9.6 5.9l.6 8.6M13.1 5.9v8.6M16.6 5.9l-.6 8.6" }), _jsx("path", { d: "M7.1 14.5l-.8 2.6h13", strokeWidth: "2" }), _jsx("circle", { cx: "8.4", cy: "20", r: "1.6", fill: "currentColor", stroke: "none" }), _jsx("circle", { cx: "17.4", cy: "20", r: "1.6", fill: "currentColor", stroke: "none" })] }));
 }
 function CardProduto({ p }) {
     const [inteiro, centavos] = p.preco.split(",");
