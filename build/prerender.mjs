@@ -12,9 +12,9 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BH PRIME | Suporte e Consultoria de TI em Goiânia e Aparecida</title>
-<meta name="description" content="Suporte técnico, formatação, upgrade de SSD e memória, Wi-Fi e consultoria de TI em Goiânia e Aparecida de Goiânia. Te ajudo a escolher o notebook certo antes de comprar.">
-<meta property="og:title" content="BH PRIME | Suporte e Consultoria de TI em Goiânia">
+<title>BH PRIME | Loja de Tecnologia e Suporte de TI em Goiânia</title>
+<meta name="description" content="Notebooks, SSD, memória, headsets e roteadores com indicação de técnico de TI. Compra segura no Mercado Livre e instalação em Goiânia e Aparecida de Goiânia.">
+<meta property="og:title" content="BH PRIME | Loja de Tecnologia e Suporte de TI em Goiânia">
 <meta property="og:description" content="Suporte técnico, upgrades, Wi-Fi e consultoria de compra de notebook. Atendimento em Goiânia e Aparecida de Goiânia.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0b0f17">
@@ -38,6 +38,6 @@ const html = `<!DOCTYPE html>
 `;
 
 writeFileSync("dist/index.html", html);
-const css = readFileSync("src/styles.css", "utf8") + "\n.proof a.linkedin{color:var(--accent2);font-weight:600;text-decoration:none}\n";
+const css = readFileSync("src/styles.css", "utf8") ;
 writeFileSync("dist/styles.css", css);
 console.log("index.html:", html.length, "bytes");
