@@ -6,85 +6,134 @@ import {
 } from "./data.js";
 
 const ext = { target: "_blank", rel: "noopener" };
+type Filtro = "Todos" | Categoria;
+type Ordem = "relevancia" | "menor" | "maior";
 
-function WhatsButton({ mensagem, children, className = "" }: { mensagem: string; children: any; className?: string }) {
-  return <a className={`btn btn-wa ${className}`} href={waLink(mensagem)} {...ext}>{children}</a>;
+const CATEGORIAS: Filtro[] = ["Todos", ...Array.from(new Set(PRODUTOS.map(p => p.categoria)))];
+const precoNumero = (p: Produto): number => Number(p.preco.replace(/\./g, "").replace(",", "."));
+const normalizar = (s: string): string => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const maisVendido = (p: Produto): boolean => /MAIS VENDIDO|mil vendidos/i.test(p.selo);
+
+function irPara(id: string) {
+  if (typeof document !== "undefined") document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 }
 
-function Header() {
+function Topo({ busca, setBusca, filtro, setFiltro }: {
+  busca: string; setBusca: (v: string) => void; filtro: Filtro; setFiltro: (f: Filtro) => void;
+}) {
   return (
     <header className="top">
-      <div className="wrap">
+      <div className="wrap bar">
         <a className="brand" href="#">BH <span>PRIME</span></a>
-        <nav>
-          <a href="#servicos">Serviços</a>
-          <a href="#ajuda" className="hide-m">Qual comprar?</a>
-          <a href="#vitrine">Vitrine</a>
-        </nav>
+        <form className="search" role="search" onSubmit={(e: any) => { e.preventDefault(); irPara("loja"); }}>
+          <input
+            type="search" placeholder="Buscar notebook, SSD, headset, roteador..." aria-label="Buscar produtos"
+            value={busca} onChange={(e: any) => { setBusca(e.target.value); setFiltro("Todos"); }}
+          />
+          <button type="submit">Buscar</button>
+        </form>
+        <a className="wa" href={waLink("Olá! Vim pela loja BH PRIME.")} {...ext}>WhatsApp</a>
       </div>
+      <nav className="cats" aria-label="Categorias">
+        <div className="wrap">
+          {CATEGORIAS.map(c => (
+            <button key={c} className={filtro === c && !busca ? "on" : ""} onClick={() => { setFiltro(c); setBusca(""); irPara("loja"); }}>{c}</button>
+          ))}
+          <a href="#ajuda">Qual comprar?</a>
+          <a href="#servicos">Serviços de TI</a>
+        </div>
+      </nav>
     </header>
   );
 }
 
-function Hero() {
+function Banner() {
   return (
-    <section className="hero">
-      <div className="wrap">
-        <span className="tag">Goiânia e Aparecida de Goiânia</span>
-        <h1>Suporte de TI que resolve, e <em>consultoria</em> pra você não comprar errado.</h1>
-        <p>Formatação, upgrade de SSD e memória, Wi-Fi, manutenção e suporte para MEIs e pequenas empresas. E antes de comprar notebook ou peça, me chama: eu te digo o que vale a pena.</p>
-        <div className="ctas">
-          <WhatsButton mensagem="Olá! Vim pelo site da BH PRIME e preciso de suporte de TI.">Chamar no WhatsApp</WhatsButton>
-          <a className="btn btn-ghost" href="#ajuda">Me ajuda a escolher um notebook</a>
-        </div>
-        <div className="proof">
-          <span><b>Tecnólogo</b> com formação em TI e Análise de Sistemas</span>
-          <span><b>Atendimento</b> presencial e remoto</span>
-          <span><b>Orçamento</b> sem compromisso</span>
-          <a href={LINKEDIN} {...ext} className="linkedin">Ver meu LinkedIn →</a>
-        </div>
+    <section className="banner">
+      <div>
+        <h1>Tecnologia com indicação de <em>quem entende</em>.</h1>
+        <p>Notebooks, upgrades, periféricos e rede escolhidos por um técnico de TI de Goiânia. Você compra direto no Mercado Livre, com a garantia e a entrega deles.</p>
       </div>
-    </section>
-  );
-}
-
-function Servicos() {
-  return (
-    <section id="servicos">
-      <div className="wrap">
-        <h2>Serviços</h2>
-        <p className="sub">Clique no serviço e me mande a mensagem pronta no WhatsApp.</p>
-        <div className="grid services">
-          {SERVICOS.map(s => (
-            <div className="card" key={s.titulo}>
-              <div className="ico">{s.icone}</div>
-              <h3>{s.titulo}</h3>
-              <p>{s.descricao}</p>
-              <a className="more" href={waLink(s.mensagem)} {...ext}>Pedir orçamento →</a>
-            </div>
-          ))}
-        </div>
+      <div className="perks">
+        <div className="perk"><b>Compra segura</b>Pagamento e entrega pelo Mercado Livre</div>
+        <div className="perk"><b>Dúvida antes de comprar?</b>Me chama no WhatsApp que eu te digo se serve</div>
+        <div className="perk"><b>Instalação em Goiânia e Aparecida</b>Eu instalo e configuro o que você comprar</div>
       </div>
     </section>
   );
 }
 
 function CardProduto({ p }: { p: Produto }) {
+  const [inteiro, centavos] = p.preco.split(",");
   return (
     <article className="prod">
-      <div className="img"><img src={p.imagem} alt={p.titulo} loading="lazy" /></div>
+      <div className="img">
+        {/MAIS VENDIDO/i.test(p.selo) && <span className="tag">MAIS VENDIDO</span>}
+        <img src={p.imagem} alt={p.titulo} loading="lazy" />
+      </div>
       <div className="body">
-        <span className="cat">{p.categoria}</span>
         <h3>{p.titulo}</h3>
-        <span className="badge">{p.selo}</span>
+        <span className="sold">{p.selo.replace(/MAIS VENDIDO · /i, "")}</span>
+        <div className="price"><sup>R$</sup>{inteiro}{centavos ? <sup>,{centavos}</sup> : null}</div>
         <p className="why">{p.porque}</p>
-        <div className="price">R$ {p.preco} <small>no Mercado Livre</small></div>
         <div className="actions">
           <a className="buy" href={p.link} target="_blank" rel="noopener sponsored">Ver oferta</a>
-          <a className="ask" href={waLink(`Olá! Vi no site da BH PRIME o produto: ${p.titulo}. Serve pra mim?`)} {...ext}>Tirar dúvida</a>
+          <a className="ask" href={waLink(`Olá! Vi na loja BH PRIME o produto: ${p.titulo}. Serve pra mim?`)} {...ext}>Tirar dúvida no WhatsApp</a>
         </div>
       </div>
     </article>
+  );
+}
+
+function MaisVendidos() {
+  const lista = PRODUTOS.filter(maisVendido);
+  return (
+    <section>
+      <div className="sec-title"><h2>Mais vendidos</h2><small>Campeões de venda no Mercado Livre</small></div>
+      <div className="strip">{lista.map(p => <CardProduto key={p.id} p={p} />)}</div>
+    </section>
+  );
+}
+
+function Loja({ busca, filtro, setFiltro }: { busca: string; filtro: Filtro; setFiltro: (f: Filtro) => void }) {
+  const [ordem, setOrdem] = useState<Ordem>("relevancia");
+  const termo = normalizar(busca.trim());
+  let lista = PRODUTOS.filter(p =>
+    (filtro === "Todos" || p.categoria === filtro) &&
+    (!termo || normalizar(`${p.titulo} ${p.categoria}`).includes(termo))
+  );
+  if (ordem !== "relevancia") {
+    lista = [...lista].sort((a, b) => ordem === "menor" ? precoNumero(a) - precoNumero(b) : precoNumero(b) - precoNumero(a));
+  }
+  const titulo = busca ? `Resultados para "${busca}"` : filtro === "Todos" ? "Todos os produtos" : filtro;
+  return (
+    <section id="loja">
+      <div className="sec-title"><h2>{titulo}</h2></div>
+      <div className="toolbar">
+        <div className="row" style={{ marginTop: 0 }}>
+          {CATEGORIAS.map(c => (
+            <button key={c} className={`chip ${filtro === c ? "on" : ""}`} onClick={() => setFiltro(c)}>{c}</button>
+          ))}
+        </div>
+        <div>
+          <span className="count">{lista.length} {lista.length === 1 ? "produto" : "produtos"} · </span>
+          <select aria-label="Ordenar" value={ordem} onChange={(e: any) => setOrdem(e.target.value as Ordem)}>
+            <option value="relevancia">Mais relevantes</option>
+            <option value="menor">Menor preço</option>
+            <option value="maior">Maior preço</option>
+          </select>
+        </div>
+      </div>
+      {lista.length > 0 ? (
+        <div className="grid">{lista.map(p => <CardProduto key={p.id} p={p} />)}</div>
+      ) : (
+        <div className="empty">
+          Não achei "{busca}" na loja ainda.{" "}
+          <a className="ask" href={waLink(`Olá! Estou procurando: ${busca}. Pode me indicar um bom?`)} {...ext}>Me pede no WhatsApp que eu indico um bom</a>
+        </div>
+      )}
+      <p className="disclaimer">Preços conferidos em {PRECOS_CONFERIDOS_EM} e podem mudar no Mercado Livre. Os botões "Ver oferta" são links de afiliado: se você comprar por eles, eu recebo uma comissão e você não paga nada a mais.</p>
+    </section>
   );
 }
 
@@ -103,84 +152,72 @@ function Quiz() {
   const [orc, setOrc] = useState<Orcamento | null>(null);
   const rec = uso && orc ? recomendar(uso, orc) : null;
   return (
-    <section id="ajuda">
-      <div className="wrap">
-        <div className="helper">
-          <h2>Qual notebook é pra você?</h2>
-          <p className="sub" style={{ marginBottom: 6 }}>Responda 2 perguntas e veja minha recomendação.</p>
-          <label>Pra que você vai usar?</label>
-          <Chips<Uso> valor={uso} onChange={setUso} opcoes={[["basico", "Estudo, trabalho e internet"], ["jogos", "Jogos e programas pesados"]]} />
-          <label>Quanto quer gastar?</label>
-          <Chips<Orcamento> valor={orc} onChange={setOrc} opcoes={[["ate3", "Até R$ 3 mil"], ["ate6", "Até R$ 6 mil"], ["mais", "Mais de R$ 6 mil"]]} />
-          {rec && (
-            <div id="rec">
-              <p style={{ marginBottom: 14 }}><b>Minha recomendação:</b> {rec.mensagem}</p>
-              <div className="grid products">
-                {rec.ids.map(id => PRODUTOS.find(p => p.id === id)).filter((p): p is Produto => !!p).map(p => <CardProduto key={p.id} p={p} />)}
-              </div>
+    <section id="ajuda" className="helper">
+      <h2>Não sabe qual notebook comprar?</h2>
+      <p className="sub">Responda 2 perguntas e veja minha recomendação.</p>
+      <label>Pra que você vai usar?</label>
+      <Chips<Uso> valor={uso} onChange={setUso} opcoes={[["basico", "Estudo, trabalho e internet"], ["jogos", "Jogos e programas pesados"]]} />
+      <label>Quanto quer gastar?</label>
+      <Chips<Orcamento> valor={orc} onChange={setOrc} opcoes={[["ate3", "Até R$ 3 mil"], ["ate6", "Até R$ 6 mil"], ["mais", "Mais de R$ 6 mil"]]} />
+      {rec && (
+        <div id="rec">
+          <p><b>Minha recomendação:</b> {rec.mensagem}</p>
+          <div className="grid">
+            {rec.ids.map(id => PRODUTOS.find(p => p.id === id)).filter((p): p is Produto => !!p).map(p => <CardProduto key={p.id} p={p} />)}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Servicos() {
+  return (
+    <section id="servicos">
+      <div className="sec-title"><h2>Serviços de TI em Goiânia e Aparecida</h2><small>Presencial e remoto</small></div>
+      <div className="services">
+        {SERVICOS.map(s => (
+          <div className="svc" key={s.titulo}>
+            <div className="ico">{s.icone}</div>
+            <div>
+              <h3>{s.titulo}</h3>
+              <p>{s.descricao}</p>
+              <a href={waLink(s.mensagem)} {...ext}>Pedir orçamento →</a>
             </div>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Vitrine() {
-  const categorias: ("Todos" | Categoria)[] = ["Todos", ...Array.from(new Set(PRODUTOS.map(p => p.categoria)))];
-  const [atual, setAtual] = useState<"Todos" | Categoria>("Todos");
-  const lista = PRODUTOS.filter(p => atual === "Todos" || p.categoria === atual);
-  return (
-    <section id="vitrine">
-      <div className="wrap">
-        <h2>Vitrine BH PRIME</h2>
-        <p className="sub">Produtos de tecnologia que eu recomendo e que estão entre os mais vendidos no Mercado Livre.</p>
-        <div className="filters">
-          {categorias.map(c => (
-            <button key={c} className={`chip ${c === atual ? "on" : ""}`} onClick={() => setAtual(c)}>{c}</button>
-          ))}
-        </div>
-        <div className="grid products">
-          {lista.map(p => <CardProduto key={p.id} p={p} />)}
-        </div>
-        <p className="note">Preços conferidos em {PRECOS_CONFERIDOS_EM} e podem mudar no site da loja. Os botões "Ver oferta" são links de afiliado: se você comprar por eles, eu recebo uma comissão e você não paga nada a mais. Isso ajuda a manter as dicas gratuitas.</p>
-      </div>
-    </section>
-  );
-}
-
-function Instalacao() {
-  return (
-    <section>
-      <div className="wrap">
-        <div className="cta-final">
-          <h2>Comprou peça nova? Eu instalo.</h2>
-          <p>SSD, memória, roteador ou notebook novo: eu faço a instalação, a migração dos seus arquivos e deixo tudo configurado.</p>
-          <WhatsButton mensagem="Olá! Comprei uma peça/notebook e quero a instalação e configuração.">Agendar instalação</WhatsButton>
-        </div>
+          </div>
+        ))}
       </div>
     </section>
   );
 }
 
 export function App() {
+  const [busca, setBusca] = useState("");
+  const [filtro, setFiltro] = useState<Filtro>("Todos");
   return (
     <>
-      <Header />
-      <main>
-        <Hero />
-        <Servicos />
+      <Topo busca={busca} setBusca={setBusca} filtro={filtro} setFiltro={setFiltro} />
+      <main className="wrap">
+        <Banner />
+        <MaisVendidos />
+        <Loja busca={busca} filtro={filtro} setFiltro={setFiltro} />
         <Quiz />
-        <Vitrine />
-        <Instalacao />
+        <Servicos />
+        <section className="install">
+          <div>
+            <h2>Comprou? Eu instalo.</h2>
+            <p>SSD, memória, roteador ou notebook novo: eu instalo, migro seus arquivos e deixo tudo configurado em Goiânia e Aparecida de Goiânia.</p>
+          </div>
+          <a className="btn-wa" href={waLink("Olá! Comprei uma peça/notebook e quero a instalação e configuração.")} {...ext}>Agendar instalação</a>
+        </section>
       </main>
       <footer>
         <div className="wrap">
-          BH PRIME · Suporte e Consultoria de TI · Goiânia e Aparecida de Goiânia (GO) · {EMAIL} · <a href={LINKEDIN} {...ext}>LinkedIn</a>
-          <br />Site feito em React + TypeScript.
+          BH PRIME · Loja de tecnologia e suporte de TI · Goiânia e Aparecida de Goiânia (GO) · {EMAIL} · <a href={LINKEDIN} {...ext}>LinkedIn</a>
+          <br />Feito em React + TypeScript.
         </div>
       </footer>
-      <WhatsButton mensagem="Olá! Vim pelo site da BH PRIME." className="float-wa">WhatsApp</WhatsButton>
+      <a className="btn-wa float-wa" href={waLink("Olá! Vim pela loja BH PRIME.")} {...ext}>WhatsApp</a>
     </>
   );
 }
