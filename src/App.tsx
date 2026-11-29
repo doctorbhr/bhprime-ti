@@ -40,7 +40,7 @@ function Topo({ busca, setBusca, filtro, setFiltro }: {
           />
           <button type="submit">Buscar</button>
         </form>
-        <a className="wa" href={waLink("Olá! Vim pela loja BH PRIME.")} {...ext}>WhatsApp</a>
+        <a className="wa" href={waLink("Olá! Vim pela loja BH PRIME.")} {...ext}>Fale conosco</a>
       </div>
       <nav className="cats" aria-label="Categorias">
         <div className="wrap">
@@ -64,7 +64,7 @@ function Banner() {
       </div>
       <div className="perks">
         <div className="perk"><b>Compra segura</b>Pagamento e entrega pelo Mercado Livre</div>
-        <div className="perk"><b>Dúvida antes de comprar?</b>Me chama no WhatsApp que eu te digo se serve</div>
+        <div className="perk"><b>Dúvida antes de comprar?</b>Fale com o vendedor e eu te digo se serve</div>
         <div className="perk"><b>Instalação em Goiânia e Aparecida</b>Eu instalo e configuro o que você comprar</div>
       </div>
     </section>
@@ -74,6 +74,15 @@ function Banner() {
 function Estrelas({ nota }: { nota: number }) {
   const cheias = Math.round(nota);
   return <span className="stars" aria-label={`Nota ${nota} de 5`}>{"★".repeat(cheias)}{"☆".repeat(5 - cheias)}</span>;
+}
+
+function IconeCarrinho() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" />
+      <path d="M2.5 3h2.6l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L21 7H6.1" />
+    </svg>
+  );
 }
 
 function CardProduto({ p }: { p: Produto }) {
@@ -101,8 +110,8 @@ function CardProduto({ p }: { p: Produto }) {
         {p.freteGratis && <div className="ship">Frete grátis</div>}
         <p className="why"><b>Dica do técnico:</b> {p.porque}</p>
         <div className="actions">
-          <a className="buy" href={p.link} target="_blank" rel="noopener sponsored">Ver no Mercado Livre</a>
-          <a className="ask" href={waLink(`Olá! Vi na loja BH PRIME o produto: ${p.titulo}. Serve pra mim?`)} {...ext}>Tirar dúvida no WhatsApp</a>
+          <a className="buy" href={p.link} target="_blank" rel="noopener sponsored"><IconeCarrinho /> Ver no Mercado Livre</a>
+          <a className="ask" href={waLink(`Olá! Vi na loja BH PRIME o produto: ${p.titulo}. Serve pra mim?`)} {...ext}>Falar com o vendedor</a>
         </div>
       </div>
     </article>
@@ -181,7 +190,7 @@ function Loja({ busca, filtro, setFiltro }: { busca: string; filtro: Filtro; set
         ) : (
           <div className="empty">
             Não achei "{busca || filtro}" com esses filtros.{" "}
-            <a className="ask" href={waLink(`Olá! Estou procurando: ${busca || filtro}. Pode me indicar um bom?`)} {...ext}>Me pede no WhatsApp que eu indico um bom</a>
+            <a className="ask" href={waLink(`Olá! Estou procurando: ${busca || filtro}. Pode me indicar um bom?`)} {...ext}>Fale com o vendedor que eu indico um bom</a>
           </div>
         )}
         <p className="disclaimer">Preços conferidos em {PRECOS_CONFERIDOS_EM} e podem mudar no Mercado Livre. A compra, o pagamento e a entrega são feitos pelo Mercado Livre. A BH PRIME não é o Mercado Livre: os botões levam a links de afiliado, e se você comprar por eles eu recebo uma comissão sem custo extra pra você.</p>
@@ -270,7 +279,7 @@ export function App() {
           <br />Feito em React + TypeScript.
         </div>
       </footer>
-      <a className="btn-wa float-wa" href={waLink("Olá! Vim pela loja BH PRIME.")} {...ext}>WhatsApp</a>
+      <a className="btn-wa float-wa" href={waLink("Olá! Vim pela loja BH PRIME.")} {...ext}>Fale conosco</a>
     </>
   );
 }
