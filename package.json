@@ -1,0 +1,1 @@
+{"name":"bhprime-ti","private":true,"type":"module","scripts":{"build":"tsc -p . && node build/prerender.mjs"}}
