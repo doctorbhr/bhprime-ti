@@ -1,7 +1,7 @@
 // Dados do site Ultra Gamer Place: contato, serviços e vitrine de afiliado.
 // Para atualizar preços ou trocar produtos, edite só este arquivo e rode o build.
 export const WHATSAPP = "5562982995578";
-export const EMAIL = "bhremermts@gmail.com";
+export const EMAIL = "bhlogistica93@gmail.com";
 export const LINKEDIN = "https://www.linkedin.com/in/bhremer-matheus-b74002241/";
 export const PRECOS_CONFERIDOS_EM = "29/11/2026";
 export const waLink = (mensagem) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensagem)}`;
