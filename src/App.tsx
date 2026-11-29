@@ -32,7 +32,10 @@ function Topo({ busca, setBusca, filtro, setFiltro }: {
   return (
     <header className="top">
       <div className="wrap bar">
-        <a className="brand" href="#">BH <span>PRIME</span></a>
+        <a className="brand" href="#" aria-label="Ultra Gamer Place - início">
+          <span className="logo-cart"><IconeCarrinho /></span>
+          <span className="logo-text">Ultra Gamer <span>Place</span></span>
+        </a>
         <form className="search" role="search" onSubmit={(e: any) => { e.preventDefault(); irPara("loja"); }}>
           <input
             type="search" placeholder="Buscar notebook, SSD, headset, roteador..." aria-label="Buscar produtos"
@@ -40,7 +43,7 @@ function Topo({ busca, setBusca, filtro, setFiltro }: {
           />
           <button type="submit">Buscar</button>
         </form>
-        <a className="wa" href={waLink("Olá! Vim pela loja BH PRIME.")} {...ext}>Fale conosco</a>
+        <a className="wa" href={waLink("Olá! Vim pela loja Ultra Gamer Place.")} {...ext}>Fale conosco</a>
       </div>
       <nav className="cats" aria-label="Categorias">
         <div className="wrap">
@@ -116,7 +119,7 @@ function CardProduto({ p }: { p: Produto }) {
         <p className="why"><b>Dica do técnico:</b> {p.porque}</p>
         <div className="actions">
           <a className="buy" href={p.link} target="_blank" rel="noopener sponsored"><IconeCarrinho /> Ver no Mercado Livre</a>
-          <a className="ask" href={waLink(`Olá! Vi na loja BH PRIME o produto: ${p.titulo}. Serve pra mim?`)} {...ext}>Falar com o vendedor</a>
+          <a className="ask" href={waLink(`Olá! Vi na loja Ultra Gamer Place o produto: ${p.titulo}. Serve pra mim?`)} {...ext}>Falar com o vendedor</a>
         </div>
       </div>
     </article>
@@ -198,7 +201,7 @@ function Loja({ busca, filtro, setFiltro }: { busca: string; filtro: Filtro; set
             <a className="ask" href={waLink(`Olá! Estou procurando: ${busca || filtro}. Pode me indicar um bom?`)} {...ext}>Fale com o vendedor que eu indico um bom</a>
           </div>
         )}
-        <p className="disclaimer">Preços conferidos em {PRECOS_CONFERIDOS_EM} e podem mudar no Mercado Livre. A compra, o pagamento e a entrega são feitos pelo Mercado Livre. A BH PRIME não é o Mercado Livre: os botões levam a links de afiliado, e se você comprar por eles eu recebo uma comissão sem custo extra pra você.</p>
+        <p className="disclaimer">Preços conferidos em {PRECOS_CONFERIDOS_EM} e podem mudar no Mercado Livre. A compra, o pagamento e a entrega são feitos pelo Mercado Livre. A Ultra Gamer Place não é o Mercado Livre: os botões levam a links de afiliado, e se você comprar por eles eu recebo uma comissão sem custo extra pra você.</p>
       </div>
     </section>
   );
@@ -280,11 +283,11 @@ export function App() {
       </main>
       <footer>
         <div className="wrap">
-          BH PRIME · Loja de tecnologia e suporte de TI · Goiânia e Aparecida de Goiânia (GO) · {EMAIL} · <a href={LINKEDIN} {...ext}>LinkedIn</a>
+          Ultra Gamer Place · Loja de tecnologia e suporte de TI · Goiânia e Aparecida de Goiânia (GO) · {EMAIL} · <a href={LINKEDIN} {...ext}>LinkedIn</a>
           <br />Feito em React + TypeScript.
         </div>
       </footer>
-      <a className="btn-wa float-wa" href={waLink("Olá! Vim pela loja BH PRIME.")} {...ext}>Fale conosco</a>
+      <a className="btn-wa float-wa" href={waLink("Olá! Vim pela loja Ultra Gamer Place.")} {...ext}>Fale conosco</a>
     </>
   );
 }

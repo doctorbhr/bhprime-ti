@@ -14,8 +14,12 @@ section{scroll-margin-top:120px}
 /* Topo da loja */
 .top{position:sticky;top:0;z-index:20;background:var(--dark);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .top .bar{display:flex;align-items:center;gap:14px;height:62px}
-.brand{font-weight:900;font-size:21px;letter-spacing:.3px;text-decoration:none;white-space:nowrap}
-.brand span{color:#ffe1c8}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;white-space:nowrap}
+.logo-cart{width:40px;height:40px;border-radius:11px;background:#fff;color:var(--accent);display:grid;place-items:center;box-shadow:0 3px 10px rgba(120,40,0,.35),inset 0 -3px 0 rgba(242,107,29,.18);transform:rotate(-6deg);transition:transform .2s}
+.brand:hover .logo-cart{transform:rotate(0) scale(1.05)}
+.logo-cart svg{width:26px;height:26px}
+.logo-text{font-weight:900;font-size:20px;letter-spacing:.2px;line-height:1}
+.logo-text span{font-weight:500;color:#ffe1c8}
 .search{flex:1;display:flex;background:#fff;border-radius:8px;overflow:hidden;max-width:620px}
 .search input{flex:1;border:0;padding:11px 14px;font-size:15px;outline:none;color:var(--text);min-width:0}
 .search button{border:0;background:var(--ink);color:#fff;font-weight:800;padding:0 16px}
@@ -26,6 +30,7 @@ section{scroll-margin-top:120px}
 .cats button,.cats a{background:none;border:0;color:#ffe6d4;padding:10px 12px;font-size:14px;font-weight:600;white-space:nowrap;text-decoration:none;border-bottom:3px solid transparent}
 .cats .on{color:#fff;border-bottom-color:#fff}
 @media(max-width:640px){
+  .logo-cart{width:34px;height:34px}.logo-cart svg{width:22px;height:22px}.logo-text{font-size:18px}
   .top .bar{flex-wrap:wrap;height:auto;padding:10px 16px;gap:10px;justify-content:space-between}
   .banner{padding:20px 18px;margin:12px 0}
   .perk{padding:8px 10px;font-size:13px}

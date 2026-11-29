@@ -1,4 +1,4 @@
-// Dados do site BH PRIME: contato, serviços e vitrine de afiliado.
+// Dados do site Ultra Gamer Place: contato, serviços e vitrine de afiliado.
 // Para atualizar preços ou trocar produtos, edite só este arquivo e rode o build.
 
 export const WHATSAPP = "5562982995578";
