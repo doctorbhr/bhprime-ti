@@ -1,6 +1,6 @@
-# BH PRIME — Suporte e Consultoria de TI (Goiânia e Aparecida)
+# Ultra Gamer Place — Loja de tecnologia e games (Goiânia e Aparecida)
 
-Site da BH PRIME feito em **React 19 + TypeScript**: serviços de TI com contato direto no WhatsApp, quiz "Qual notebook é pra você?" e vitrine de tecnologia.
+Site da Ultra Gamer Place feito em **React 19 + TypeScript**: serviços de TI com contato direto no WhatsApp, quiz "Qual notebook é pra você?" e vitrine de tecnologia.
 
 - `src/` — código-fonte em TypeScript/TSX (`data.ts` concentra serviços, produtos e preços)
 - `build/prerender.mjs` — pré-renderiza o HTML (bom para SEO) e o React hidrata no navegador
