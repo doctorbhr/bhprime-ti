@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>relay</title></head>
+<body>
+<script>
+(async () => {
+  try {
+    const parts = [];
+    for (const n of ['c0.bin', 'c1.bin', 'c2.bin', 'c3.bin']) {
+      const r = await fetch(n, { cache: 'no-store' });
+      parts.push(await r.arrayBuffer());
+    }
+    const blob = new Blob(parts, { type: 'video/mp4' });
+    parent.postMessage({ clipRelay: true, blob }, '*');
+  } catch (e) {
+    parent.postMessage({ clipRelay: true, error: String(e) }, '*');
+  }
+})();
+</script>
+</body></html>
